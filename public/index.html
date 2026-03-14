@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AstraBaby Prxy</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg:        #05050d;
+      --surface:   #0d0d1f;
+      --border:    #1e1e3a;
+      --accent:    #7df9ff;
+      --accent2:   #bf5fff;
+      --accent3:   #ff6b9d;
+      --text:      #e8e8f4;
+      --muted:     #5a5a7a;
+      --glow:      0 0 30px #7df9ff33;
+      --glow2:     0 0 30px #bf5fff33;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Syne', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* ── Stars background ─────────────────────── */
+    #stars {
+      position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    }
+
+    /* ── Layout ───────────────────────────────── */
+    .page {
+      position: relative; z-index: 1;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1rem;
+    }
+
+    /* ── Logo ─────────────────────────────────── */
+    .logo-wrap {
+      text-align: center;
+      margin-bottom: 3rem;
+    }
+
+    .logo-orbit {
+      position: relative;
+      width: 90px; height: 90px;
+      margin: 0 auto 1.25rem;
+    }
+    .logo-orbit .planet {
+      width: 50px; height: 50px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #a78bfa, #5b21b6 60%, #1e0b4a);
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      box-shadow: 0 0 40px #7c3aed88, inset -6px -6px 14px #00000055;
+    }
+    .logo-orbit .ring {
+      position: absolute; inset: 0;
+      border: 2px solid var(--accent);
+      border-radius: 50%;
+      opacity: 0.5;
+      animation: spin 6s linear infinite;
+    }
+    .logo-orbit .ring::before {
+      content: '';
+      position: absolute;
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+      top: -5px; left: 50%;
+      transform: translateX(-50%);
+      box-shadow: 0 0 8px var(--accent);
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .logo-title {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: clamp(2rem, 6vw, 3.2rem);
+      letter-spacing: -0.02em;
+      background: linear-gradient(120deg, var(--accent) 0%, var(--accent2) 50%, var(--accent3) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      line-height: 1;
+    }
+
+    .logo-sub {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.7rem;
+      color: var(--muted);
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      margin-top: 0.5rem;
+    }
+
+    /* ── Card ─────────────────────────────────── */
+    .card {
+      width: 100%;
+      max-width: 680px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 2rem;
+      box-shadow: 0 0 60px #7c3aed18, 0 20px 60px #00000066;
+    }
+
+    /* ── URL bar ──────────────────────────────── */
+    .input-row {
+      display: flex;
+      gap: 0.6rem;
+      align-items: center;
+    }
+
+    .url-input {
+      flex: 1;
+      background: #0a0a1a;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 0.85rem 1.1rem;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.88rem;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .url-input::placeholder { color: var(--muted); }
+    .url-input:focus {
+      border-color: var(--accent);
+      box-shadow: var(--glow);
+    }
+
+    .go-btn {
+      padding: 0.85rem 1.6rem;
+      border-radius: 12px;
+      border: none;
+      background: linear-gradient(135deg, var(--accent2), var(--accent));
+      color: #000;
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.15s, box-shadow 0.2s;
+      white-space: nowrap;
+    }
+    .go-btn:hover {
+      opacity: 0.9;
+      transform: translateY(-1px);
+      box-shadow: var(--glow2);
+    }
+    .go-btn:active { transform: translateY(0); }
+
+    /* ── Quick links ──────────────────────────── */
+    .quick-label {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin: 1.5rem 0 0.75rem;
+    }
+
+    .quick-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .quick-links a {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.75rem;
+      padding: 0.35rem 0.85rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      text-decoration: none;
+      background: transparent;
+      transition: border-color 0.2s, background 0.2s, color 0.2s;
+    }
+    .quick-links a:hover {
+      border-color: var(--accent);
+      background: #7df9ff11;
+      color: var(--accent);
+    }
+
+    /* ── Status bar ───────────────────────────── */
+    .status-bar {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-top: 1.5rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid var(--border);
+      font-family: 'Space Mono', monospace;
+      font-size: 0.7rem;
+      color: var(--muted);
+    }
+
+    .dot {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: #3ef073;
+      box-shadow: 0 0 8px #3ef073;
+      animation: pulse 2s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50%       { opacity: 0.4; }
+    }
+
+    .status-right {
+      margin-left: auto;
+      display: flex;
+      gap: 1.5rem;
+    }
+    .badge {
+      padding: 0.2rem 0.6rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.65rem;
+    }
+
+    /* ── Footer ───────────────────────────────── */
+    footer {
+      margin-top: 2rem;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.65rem;
+      color: var(--muted);
+      text-align: center;
+      opacity: 0.5;
+    }
+
+    /* ── Toast ────────────────────────────────── */
+    .toast {
+      position: fixed;
+      bottom: 2rem; right: 2rem;
+      background: var(--surface);
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      padding: 0.7rem 1.1rem;
+      border-radius: 10px;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.75rem;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.3s, transform 0.3s;
+      z-index: 100;
+      pointer-events: none;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+<canvas id="stars"></canvas>
+
+<div class="page">
+
+  <div class="logo-wrap">
+    <div class="logo-orbit">
+      <div class="planet"></div>
+      <div class="ring"></div>
+    </div>
+    <div class="logo-title">AstraBaby</div>
+    <div class="logo-sub">Prxy · Unblock Everything · Fast</div>
+  </div>
+
+  <div class="card">
+
+    <form class="input-row" action="/go" method="GET" id="proxyForm">
+      <input
+        class="url-input"
+        type="text"
+        name="url"
+        id="urlInput"
+        placeholder="Enter URL or search term…"
+        autocomplete="off"
+        spellcheck="false"
+      />
+      <button class="go-btn" type="submit">Launch ⚡</button>
+    </form>
+
+    <div class="quick-label">Quick Launch</div>
+    <div class="quick-links" id="quickLinks">
+      <a href="#" data-url="https://google.com">Google</a>
+      <a href="#" data-url="https://youtube.com">YouTube</a>
+      <a href="#" data-url="https://reddit.com">Reddit</a>
+      <a href="#" data-url="https://wikipedia.org">Wikipedia</a>
+      <a href="#" data-url="https://github.com">GitHub</a>
+      <a href="#" data-url="https://discord.com">Discord</a>
+      <a href="#" data-url="https://twitch.tv">Twitch</a>
+      <a href="#" data-url="https://x.com">X</a>
+    </div>
+
+    <div class="status-bar">
+      <div class="dot"></div>
+      <span id="swStatus">Service Worker loading…</span>
+      <div class="status-right">
+        <span class="badge">SW ✓</span>
+        <span class="badge">Stream ✓</span>
+        <span class="badge">No Logs</span>
+      </div>
+    </div>
+
+  </div>
+
+  <footer>AstraBaby Prxy · All traffic is proxied · No data stored</footer>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  /* ── Stars canvas ──────────────────────────────── */
+  (function () {
+    const canvas = document.getElementById("stars");
+    const ctx = canvas.getContext("2d");
+    let stars = [];
+
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+
+    function makeStars(n) {
+      stars = [];
+      for (let i = 0; i < n; i++) {
+        stars.push({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height,
+          r: Math.random() * 1.5 + 0.2,
+          o: Math.random() * 0.7 + 0.1,
+          speed: Math.random() * 0.3 + 0.05,
+          dir: Math.random() > 0.5 ? 1 : -1,
+          t: Math.random() * Math.PI * 2,
+        });
+      }
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      stars.forEach(s => {
+        s.t += s.speed * 0.02;
+        const opacity = s.o * (0.7 + 0.3 * Math.sin(s.t));
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(200,200,255,${opacity})`;
+        ctx.fill();
+      });
+      requestAnimationFrame(draw);
+    }
+
+    resize();
+    makeStars(200);
+    draw();
+    window.addEventListener("resize", () => { resize(); makeStars(200); });
+  })();
+
+  /* ── Quick links ───────────────────────────────── */
+  document.getElementById("quickLinks").addEventListener("click", (e) => {
+    e.preventDefault();
+    const a = e.target.closest("[data-url]");
+    if (!a) return;
+    const url = a.dataset.url;
+    document.getElementById("urlInput").value = url;
+    document.getElementById("proxyForm").submit();
+  });
+
+  /* ── Form: handle search terms ─────────────────── */
+  document.getElementById("proxyForm").addEventListener("submit", (e) => {
+    let val = document.getElementById("urlInput").value.trim();
+    if (!val) { e.preventDefault(); return; }
+    if (!val.startsWith("http://") && !val.startsWith("https://")) {
+      if (val.includes(".") && !val.includes(" ")) {
+        val = "https://" + val;
+      } else {
+        val = "https://www.google.com/search?q=" + encodeURIComponent(val);
+      }
+      document.getElementById("urlInput").value = val;
+    }
+  });
+
+  /* ── Service Worker ────────────────────────────── */
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("/sw.js").then((reg) => {
+      document.getElementById("swStatus").textContent = "Service Worker active · Intercepting requests";
+      if (reg.waiting) reg.waiting.postMessage({ type: "SKIP_WAITING" });
+    }).catch((err) => {
+      document.getElementById("swStatus").textContent = "Service Worker unavailable";
+      console.warn("SW error:", err);
+    });
+  } else {
+    document.getElementById("swStatus").textContent = "Service Workers not supported in this browser";
+  }
+
+  /* ── Toast helper ──────────────────────────────── */
+  function showToast(msg) {
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    setTimeout(() => t.classList.remove("show"), 3000);
+  }
+</script>
+</body>
+</html>
